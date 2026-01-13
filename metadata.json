@@ -1,0 +1,5 @@
+{
+  "name": "LAN UNO Party",
+  "description": "A high-fidelity UNO clone designed for LAN play. Features smooth animations, strict rule enforcement, and a responsive reactive UI.",
+  "requestFramePermissions": []
+}
