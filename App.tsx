@@ -4,6 +4,7 @@ import { PlayerHand } from './components/PlayerHand';
 import { Table } from './components/Table';
 import { Opponents } from './components/Opponents';
 import { ColorPicker } from './components/ColorPicker';
+import { GameRules } from './components/GameRules';
 import { isValidMove } from './game/utils';
 import { socket } from './net/socket';
 import { initialState } from './game/reducer';
@@ -22,6 +23,7 @@ export default function App() {
   // Local UI State
   const [pendingWildCard, setPendingWildCard] = useState<CardInterface | null>(null);
   const [showColorPicker, setShowColorPicker] = useState(false);
+  const [showRules, setShowRules] = useState(false);
   const [playerName, setPlayerName] = useState('');
   
   // Lobby UI State
@@ -73,11 +75,20 @@ export default function App() {
   if (state.status === GameStatus.LOBBY) {
     return (
       <div className="min-h-screen bg-gray-900 flex items-center justify-center p-4 relative">
-        <div className="absolute top-4 right-4 z-10">
+        <div className="absolute top-4 right-4 z-10 flex gap-2">
+           <button 
+             onClick={() => setShowRules(true)} 
+             className="bg-gray-800 text-white border border-gray-600 px-4 py-2 rounded-full shadow hover:bg-gray-700"
+           >
+             {t('rules')}
+           </button>
           <button onClick={() => setLang(lang === 'zh' ? 'en' : 'zh')} className="bg-gray-800 text-white border border-gray-600 px-4 py-2 rounded-full shadow hover:bg-gray-700">
             {lang === 'zh' ? 'EN' : '中文'}
           </button>
         </div>
+        
+        {showRules && <GameRules onClose={() => setShowRules(false)} />}
+        
         <div className="max-w-md w-full bg-gray-800 p-8 rounded-2xl shadow-2xl border border-gray-700 text-center">
           <h1 className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-yellow-400 to-green-500 mb-2 italic transform -rotate-2">
             {t('appTitle')}
@@ -167,11 +178,18 @@ export default function App() {
 
     return (
       <div className="min-h-screen bg-gray-900 flex items-center justify-center p-4 relative">
-        <div className="absolute top-4 right-4 z-10">
+        <div className="absolute top-4 right-4 z-10 flex gap-2">
+           <button 
+             onClick={() => setShowRules(true)} 
+             className="bg-gray-800 text-white border border-gray-600 px-4 py-2 rounded-full shadow hover:bg-gray-700"
+           >
+             {t('rules')}
+           </button>
            <button onClick={() => setLang(lang === 'zh' ? 'en' : 'zh')} className="bg-gray-800 text-white border border-gray-600 px-4 py-2 rounded-full shadow hover:bg-gray-700">
              {lang === 'zh' ? 'EN' : '中文'}
            </button>
         </div>
+        {showRules && <GameRules onClose={() => setShowRules(false)} />}
         <div className="max-w-2xl w-full bg-gray-800 p-8 rounded-2xl shadow-2xl border border-gray-700">
            <div className="flex justify-between items-center mb-8 border-b border-gray-700 pb-4">
               <div>
@@ -271,11 +289,19 @@ export default function App() {
 
   return (
     <div className="h-screen w-screen bg-gradient-to-br from-gray-800 to-gray-900 overflow-hidden relative">
-      <div className="absolute top-4 right-4 z-50">
+      <div className="absolute top-4 right-4 z-50 flex gap-2">
+        <button 
+           onClick={() => setShowRules(true)} 
+           className="bg-black/40 backdrop-blur-md text-white border border-white/20 px-3 py-1 rounded-full hover:bg-white/10 text-xs"
+        >
+          {t('rules')}
+        </button>
         <button onClick={() => setLang(lang === 'zh' ? 'en' : 'zh')} className="bg-black/40 backdrop-blur-md text-white border border-white/20 px-3 py-1 rounded-full hover:bg-white/10 text-xs">
           {lang === 'zh' ? 'EN' : '中文'}
         </button>
       </div>
+      
+      {showRules && <GameRules onClose={() => setShowRules(false)} />}
       
       {/* Game Over Modal */}
       {state.winner && (

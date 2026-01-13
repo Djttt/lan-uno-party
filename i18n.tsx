@@ -41,7 +41,8 @@ export const translations = {
     said: "SAID!",
     live: "Live",
     catchSuccess: "caught",
-    draw: "DRAW"
+    draw: "DRAW",
+    rules: "Rules"
   },
   zh: {
     appTitle: "局域网 UNO",
@@ -83,7 +84,8 @@ export const translations = {
     said: "已喊!",
     live: "在线",
     catchSuccess: "捉住了",
-    draw: "抽牌"
+    draw: "抽牌",
+    rules: "游戏规则"
   }
 };
 
