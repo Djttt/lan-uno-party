@@ -359,7 +359,9 @@ export default function App() {
       {/* Notification Toast */}
       {state.notification && (
         <div className="fixed top-20 left-1/2 -translate-x-1/2 z-40 bg-white/10 backdrop-blur-md px-6 py-2 rounded-full border border-white/20 text-white font-bold animate-pulse">
-          {state.notification}
+           {typeof state.notification === 'object' && 'en' in state.notification 
+              ? state.notification[lang as 'en' | 'zh'] || state.notification.en 
+              : state.notification}
         </div>
       )}
 

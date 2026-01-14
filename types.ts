@@ -50,7 +50,7 @@ export interface GameState {
   discardPile: Card[];
   currentColor: CardColor; // Active color (handles Wild changes)
   winner: Player | null;
-  notification: string | null;
+  notification: { en: string; zh: string } | null;
   drawStack: number; 
   turnState?: 'NORMAL' | 'DRAWN';
 }

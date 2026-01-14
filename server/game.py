@@ -69,6 +69,22 @@ class Game:
         self.draw_stack = 0 # Stacking Counter
         self.turn_state = 'NORMAL' # NORMAL, DRAWN (Player just drew 1 card)
 
+    def card_to_zh(self, card):
+        colors = {'RED': '红', 'BLUE': '蓝', 'GREEN': '绿', 'YELLOW': '黄', 'BLACK': ''}
+        types = {
+            'SKIP': '禁止', 'REVERSE': '反转', 'DRAW_TWO': '+2', 
+            'WILD': '变色', 'WILD_DRAW_FOUR': '+4'
+        }
+        c_val = card.color.value if hasattr(card.color, 'value') else card.color
+        t_val = card.type.value if hasattr(card.type, 'value') else card.type
+        
+        c_str = colors.get(c_val, c_val)
+        if t_val == 'NUMBER':
+            return f"{c_str}{card.value}"
+        
+        t_str = types.get(t_val, t_val)
+        return f"{c_str}{t_str}"
+
     def add_player(self, player):
         self.players.append(player)
     
@@ -87,7 +103,7 @@ class Game:
         p = self.get_player(sid)
         if p:
             p.said_uno = status
-            self.notification = f"{p.name} shouted UNO!" if status else None
+            self.notification = {'en': f"{p.name} shouted UNO!", 'zh': f"{p.name} 喊了 UNO!"} if status else None
             return True
         return False
 
@@ -101,7 +117,10 @@ class Game:
         # Valid Catch Condition: Target has 1 card and NOT said uno
         if len(target.hand) == 1 and not target.said_uno:
             self.draw_cards(target, 2)
-            self.notification = f"{catcher.name} caught {target.name}! (+2 Cards)"
+            self.notification = {
+                'en': f"{catcher.name} caught {target.name}! (+2 Cards)", 
+                'zh': f"{catcher.name} 抓到了 {target.name}! +2张"
+            }
             return True
         return False
 
@@ -146,7 +165,7 @@ class Game:
         self.current_player_index = 0
         self.direction = 1
         self.winner = None
-        self.notification = "Game Started!"
+        self.notification = {'en': "Game Started!", 'zh': "游戏开始"}
         
         # Reset players
         for player in self.players:
@@ -247,6 +266,21 @@ class Game:
         # Execute Play
         current_player.hand.pop(card_index)
         self.discard_pile.append(card_to_play)
+
+        # Update Notification
+        card_name = ""
+        if card_to_play.color == CardColor.BLACK:
+             card_name = card_to_play.type.value.replace('_', ' ')
+        elif card_to_play.type == CardType.NUMBER:
+             card_name = f"{card_to_play.color.value} {card_to_play.value}"
+        else:
+             card_name = f"{card_to_play.color.value} {card_to_play.type.value}"
+             
+        card_zh = self.card_to_zh(card_to_play)
+        self.notification = {
+            'en': f"{current_player.name} played {card_name}",
+            'zh': f"{current_player.name} 出牌 {card_zh}"
+        }
         
         # Reset UNO status if player has > 1 cards (safe)
         if len(current_player.hand) > 1:
@@ -326,9 +360,13 @@ class Game:
 
         # Scenario 1: Must draw stack
         if self.draw_stack > 0:
-            self.draw_cards(current_player, self.draw_stack)
+            qty = self.draw_stack
+            self.draw_cards(current_player, qty)
             self.draw_stack = 0
-            self.notification = f"{current_player.name} drew {self.draw_stack} cards!"
+            self.notification = {
+                'en': f"{current_player.name} drew {qty} cards!",
+                'zh': f"{current_player.name} 摸了 {qty} 张"
+            }
             self.next_turn()
             return True
             
@@ -352,7 +390,10 @@ class Game:
             return True
         else:
             # Not playable, auto-pass
-            self.notification = f"{current_player.name} drew a card"
+            self.notification = {
+                'en': f"{current_player.name} drew a card", 
+                'zh': f"{current_player.name} 摸了一张"
+            }
             self.next_turn()
             return True
     
@@ -362,6 +403,10 @@ class Game:
             return False
             
         if self.turn_state == 'DRAWN':
+            self.notification = {
+                'en': f"{current_player.name} passed", 
+                'zh': f"{current_player.name} 跳过"
+            }
             self.next_turn()
             return True
         return False
