@@ -11,8 +11,13 @@ interface OpponentsProps {
 
 export const Opponents: React.FC<OpponentsProps> = ({ players, currentPlayerId, activePlayerId }) => {
   const { t } = useLanguage();
-  // Filter out self and arrange others
-  const others = players.filter(p => p.id !== currentPlayerId);
+  
+  // Arrange others relative to self (Clockwise rotation)
+  const selfIndex = players.findIndex(p => p.id === currentPlayerId);
+  const others = selfIndex === -1 
+    ? players 
+    : [...players.slice(selfIndex + 1), ...players.slice(0, selfIndex)];
+    
   const count = others.length;
 
   const getPositionConfig = (index: number, total: number) => {
