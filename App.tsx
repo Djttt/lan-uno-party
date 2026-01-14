@@ -15,9 +15,61 @@ const EMOJIS = [
   '👍', '👎', '🎉', '💀', '🤯', '🎃', '👀', '🤝' 
 ];
 
-// Audio placeholders (browser API)
-const playSound = (type: 'play' | 'uno' | 'win') => {
-  // In a real app, use new Audio('/path/to/sound.mp3').play();
+// Audio Synthesis (Web Audio API)
+const playSound = (type: 'play' | 'uno' | 'win' | 'notify') => {
+  try {
+      const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
+      if (!AudioContext) return;
+      
+      const ctx = new AudioContext();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      const now = ctx.currentTime;
+
+      if (type === 'play') {
+        // Pop sound
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(600, now);
+        osc.frequency.exponentialRampToValueAtTime(100, now + 0.15);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      } else if (type === 'uno') {
+        // Alert sound
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.linearRampToValueAtTime(880, now + 0.1);
+        osc.frequency.setValueAtTime(440, now + 0.2);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.linearRampToValueAtTime(0.01, now + 0.4);
+        osc.start(now);
+        osc.stop(now + 0.4);
+      } else if (type === 'win') {
+        // Victory slide
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.5);
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.linearRampToValueAtTime(0, now + 0.8);
+        osc.start(now);
+        osc.stop(now + 0.8);
+      } else if (type === 'notify') {
+         // Gentle ping
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, now);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+        osc.start(now);
+        osc.stop(now + 0.5);
+      }
+  } catch (e) {
+      console.error("Audio play failed", e);
+  }
 };
 
 export default function App() {
@@ -45,6 +97,13 @@ export default function App() {
     });
     return unsubscribe;
   }, []);
+
+  // Effect: Winner Sound
+  useEffect(() => {
+    if (state.winner) {
+      playSound('win');
+    }
+  }, [state.winner?.id]);
 
   useEffect(() => {
     const unsubscribe = socket.onEmoji(({ playerId, emoji }) => {
@@ -90,6 +149,7 @@ export default function App() {
 
   const handleDraw = () => {
      socket.emit({ type: 'DRAW_CARD', payload: { playerId: socket.id } });
+     playSound('notify');
   };
 
   // Lobby Screen
@@ -379,7 +439,10 @@ export default function App() {
               return (
                   <button 
                     key={`catch-${p.id}`}
-                    onClick={() => socket.emit({ type: 'CATCH_UNO', payload: { playerId: socket.id, targetId: p.id } })}
+                    onClick={() => {
+                        socket.emit({ type: 'CATCH_UNO', payload: { playerId: socket.id, targetId: p.id } });
+                        playSound('notify');
+                    }}
                     className="fixed z-50 bg-red-600 text-white font-black px-6 py-3 rounded-full shadow-2xl animate-bounce hover:bg-red-500 border-4 border-white"
                     style={{ top: '20%', right: '20%' }} // Simplified positioning
                   >
@@ -393,7 +456,10 @@ export default function App() {
       {/* UNO Shout Button (For self) */}
       <div className="fixed bottom-32 right-8 z-40"> 
          <button
-            onClick={() => socket.emit({ type: 'SAY_UNO', payload: { playerId: socket.id } })}
+            onClick={() => {
+                socket.emit({ type: 'SAY_UNO', payload: { playerId: socket.id } });
+                playSound('uno');
+            }}
             disabled={humanPlayer.hand.length > 2 || humanPlayer.saidUno}
             className={`w-24 h-24 rounded-full border-4 border-white font-black text-2xl shadow-xl transition-transform active:scale-90 flex flex-col items-center justify-center leading-none
                 ${humanPlayer.saidUno ? 'bg-green-500' : 'bg-red-500 hover:bg-red-400 animate-pulse'}
@@ -409,7 +475,10 @@ export default function App() {
       {isMyTurn && state.turnState === 'DRAWN' && (
            <div className="fixed bottom-40 left-1/2 -translate-x-1/2 z-50">
                <button 
-                 onClick={() => socket.emit({ type: 'PASS_TURN', payload: { playerId: socket.id } })}
+                 onClick={() => {
+                     socket.emit({ type: 'PASS_TURN', payload: { playerId: socket.id } });
+                     playSound('notify');
+                 }}
                  className="bg-gray-700 text-white px-8 py-2 rounded-full font-bold border-2 border-gray-500 hover:bg-gray-600 shadow-lg"
                >
                  {t('passTurn')}
