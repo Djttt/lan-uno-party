@@ -104,6 +104,22 @@ class GameSocketService {
     }
   }
 
+  sendEmoji(emoji: string) {
+    if (!this.state.roomId) return;
+    this.socket.emit('send_emoji', {
+      roomId: this.state.roomId,
+      playerId: this.id,
+      emoji
+    });
+  }
+
+  onEmoji(callback: (data: { playerId: string, emoji: string }) => void) {
+    this.socket.on('emoji_reaction', callback);
+    return () => {
+      this.socket.off('emoji_reaction', callback);
+    };
+  }
+
   private broadcastState() {
     this.listeners.forEach(l => l(this.state));
   }

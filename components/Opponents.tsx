@@ -7,9 +7,10 @@ interface OpponentsProps {
   players: Player[];
   currentPlayerId: string;
   activePlayerId: string;
+  reactions?: Record<string, string>;
 }
 
-export const Opponents: React.FC<OpponentsProps> = ({ players, currentPlayerId, activePlayerId }) => {
+export const Opponents: React.FC<OpponentsProps> = ({ players, currentPlayerId, activePlayerId, reactions }) => {
   const { t } = useLanguage();
   
   // Arrange others relative to self (Clockwise rotation)
@@ -74,6 +75,16 @@ export const Opponents: React.FC<OpponentsProps> = ({ players, currentPlayerId, 
             <div className={`relative w-16 h-16 rounded-full border-4 flex items-center justify-center bg-gray-800 text-3xl shadow-lg
               ${isActive ? 'border-yellow-400 ring-4 ring-yellow-400/30' : 'border-gray-600'}
             `}>
+              {/* Reaction Emoji */}
+              {reactions?.[player.id] && (
+                 <div 
+                    className="absolute top-1/2 -left-12 -translate-y-1/2 text-5xl drop-shadow-lg z-50 pointer-events-none"
+                    style={{ animation: 'emoji-float 3s ease-out forwards' }}
+                 >
+                   {reactions[player.id]}
+                 </div>
+              )}
+
               {player.avatar}
               {player.hand.length === 1 && (
                  <div className="absolute -top-2 -right-2 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded-full animate-bounce">

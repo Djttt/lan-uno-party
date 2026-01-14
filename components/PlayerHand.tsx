@@ -8,18 +8,30 @@ interface PlayerHandProps {
   isCurrentTurn: boolean;
   onPlayCard: (card: CardType) => void;
   validateMove: (card: CardType) => boolean;
+  reaction?: string;
 }
 
 export const PlayerHand: React.FC<PlayerHandProps> = ({ 
   player, 
   isCurrentTurn, 
   onPlayCard,
-  validateMove
+  validateMove,
+  reaction
 }) => {
   const { t } = useLanguage();
 
   return (
     <div className="fixed bottom-0 left-0 right-0 p-4 pb-6 flex flex-col items-center justify-end z-20 pointer-events-none">
+       {/* Reaction */}
+       {reaction && (
+          <div 
+             className="mb-8 text-6xl drop-shadow-xl z-50 pointer-events-none absolute bottom-full"
+             style={{ animation: 'emoji-float 3s ease-out forwards' }}
+          >
+            {reaction}
+          </div>
+       )}
+
        {/* Turn Indicator */}
        {isCurrentTurn && (
          <div className="mb-4 bg-yellow-400 text-yellow-900 px-6 py-2 rounded-full font-bold shadow-lg animate-bounce pointer-events-auto">

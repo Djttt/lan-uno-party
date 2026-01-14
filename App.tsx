@@ -10,6 +10,11 @@ import { socket } from './net/socket';
 import { initialState } from './game/reducer';
 import { useLanguage } from './i18n';
 
+const EMOJIS = [
+  '😂', '😡', '🤔', '👏', '😭', '🤡', '❤️', '⏱️',
+  '👍', '👎', '🎉', '💀', '🤯', '🎃', '👀', '🤝' 
+];
+
 // Audio placeholders (browser API)
 const playSound = (type: 'play' | 'uno' | 'win') => {
   // In a real app, use new Audio('/path/to/sound.mp3').play();
@@ -25,6 +30,8 @@ export default function App() {
   const [showColorPicker, setShowColorPicker] = useState(false);
   const [showRules, setShowRules] = useState(false);
   const [playerName, setPlayerName] = useState('');
+  const [reactions, setReactions] = useState<Record<string, string>>({});
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   
   // Lobby UI State
   const [lobbyMode, setLobbyMode] = useState<'create' | 'join'>('create');
@@ -35,6 +42,20 @@ export default function App() {
   useEffect(() => {
     const unsubscribe = socket.subscribe((newState) => {
       setState(newState);
+    });
+    return unsubscribe;
+  }, []);
+
+  useEffect(() => {
+    const unsubscribe = socket.onEmoji(({ playerId, emoji }) => {
+      setReactions(prev => ({ ...prev, [playerId]: emoji }));
+      setTimeout(() => {
+        setReactions(prev => {
+          const next = { ...prev };
+          delete next[playerId];
+          return next;
+        });
+      }, 3000);
     });
     return unsubscribe;
   }, []);
@@ -289,6 +310,14 @@ export default function App() {
 
   return (
     <div className="h-screen w-screen bg-gradient-to-br from-gray-800 to-gray-900 overflow-hidden relative">
+      <style>{`
+        @keyframes emoji-float {
+          0% { opacity: 0; transform: scale(0.5) translateY(20px); }
+          10% { opacity: 1; transform: scale(1.2) translateY(0); }
+          80% { opacity: 1; transform: scale(1) translateY(0); }
+          100% { opacity: 0; transform: scale(0.8) translateY(-40px); }
+        }
+      `}</style>
       <div className="absolute top-4 right-4 z-50 flex gap-2">
         <button 
            onClick={() => setShowRules(true)} 
@@ -339,6 +368,7 @@ export default function App() {
         players={state.players} 
         currentPlayerId={humanPlayer.id} 
         activePlayerId={state.players[state.currentPlayerIndex].id}
+        reactions={reactions}
       />
       
       {/* Catch UNO Button Overlay (For opponents) */}
@@ -401,7 +431,35 @@ export default function App() {
         isCurrentTurn={isMyTurn} 
         onPlayCard={handleHumanPlay}
         validateMove={(card) => isValidMove(card, topCard, state.currentColor)}
+        reaction={reactions[humanPlayer.id]}
       />
+
+      {/* Emoji Picker */}
+      <div className="fixed bottom-8 right-8 z-50 flex flex-col-reverse items-end gap-2">
+         <button 
+           onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+           className="bg-gray-800 text-2xl p-3 rounded-full border border-gray-600 shadow-xl hover:bg-gray-700 active:scale-95 transition-all"
+         >
+           😀
+         </button>
+         
+         {showEmojiPicker && (
+            <div className="bg-gray-800 p-2 rounded-xl border border-gray-600 shadow-xl grid grid-cols-4 gap-2 mb-2 animate-in slide-in-from-bottom-4">
+              {EMOJIS.map(emoji => (
+                <button 
+                  key={emoji}
+                  onClick={() => {
+                    socket.sendEmoji(emoji);
+                    setShowEmojiPicker(false);
+                  }}
+                  className="text-2xl hover:bg-gray-700 p-2 rounded cursor-pointer transition-colors"
+                >
+                  {emoji}
+                </button>
+              ))}
+            </div>
+         )}
+      </div>
 
       {/* Color Picker Modal */}
       {showColorPicker && <ColorPicker onSelect={handleColorSelect} />}

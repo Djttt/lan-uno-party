@@ -135,5 +135,12 @@ def handle_catch_uno(data):
         if game.catch_uno_failure(request.sid, data.get('targetId')):
              emit('game_state_update', game.to_dict(), to=room_id)
 
+@socketio.on('send_emoji')
+def handle_send_emoji(data):
+    room_id = data.get('roomId')
+    if room_id in games:
+        # Broadcast to room
+        emit('emoji_reaction', data, to=room_id)
+
 if __name__ == '__main__':
     socketio.run(app, debug=True, host='0.0.0.0', port=5500)
