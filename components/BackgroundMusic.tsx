@@ -5,7 +5,7 @@ import { useLanguage } from '../i18n';
 // 备选: "https://assets.mixkit.co/music/preview/mixkit-tech-house-vibes-130.mp3"
 // 备选2: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" (往往较慢)
 // 我们这里使用一个较轻快的游戏风格背景音乐链接
-const BGM_URL = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"; 
+const BGM_URL = "./assets/wake_up.mp3"; 
 
 export const BackgroundMusic: React.FC = () => {
     const audioRef = useRef<HTMLAudioElement>(null);
